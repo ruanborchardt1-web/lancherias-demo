@@ -42,10 +42,20 @@
         .item-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .item-title { font-weight: 700; font-size: 1rem; }
         .item-desc { font-size: 0.8rem; color: #666; margin: 4px 0; }
-        .item-footer { display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Controles de Quantidade (NOVO) */
+        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
         .item-price { color: var(--primary); font-weight: 700; }
         
-        .add-btn { background: var(--text); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+        .quantity-controls { display: flex; align-items: center; gap: 10px; background: #f9f9f9; padding: 5px; border-radius: 20px; }
+        .qty-btn { 
+            width: 28px; height: 28px; border-radius: 50%; border: none; 
+            font-weight: bold; cursor: pointer; font-size: 1rem; display: flex; 
+            align-items: center; justify-content: center; 
+        }
+        .qty-btn.add { background: var(--primary); color: white; }
+        .qty-btn.remove { background: #e0e0e0; color: #333; }
+        .qty-count { font-weight: 600; width: 20px; text-align: center; }
 
         /* Cart Bar */
         .cart-bar {
@@ -72,7 +82,7 @@
         }
         .payment-option input:checked + label { background-color: var(--primary); color: white; border-color: var(--primary); }
 
-        /* Rating System Styles */
+        /* Rating System */
         .rating-section { text-align: center; margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 10px; }
         .stars-container { display: flex; justify-content: center; gap: 10px; margin-top: 5px; }
         .star-icon { font-size: 1.8rem; color: #ddd; cursor: pointer; transition: color 0.2s; }
@@ -167,7 +177,7 @@
 
     <script>
         // --- CONFIGURAÇÃO ---
-        const PHONE_NUMBER = "5555999999999"; // ALTERE AQUI PARA O WHATSAPP DA LOJA
+        const PHONE_NUMBER = "5555999999999"; 
 
         // --- DADOS DO MENU ---
         const menu = [
@@ -188,9 +198,9 @@
         ];
 
         let cart = [];
-        let currentRating = 0; // Armazena a nota
+        let currentRating = 0;
 
-        // RENDERIZAÇÃO
+        // RENDERIZAÇÃO INICIAL
         const container = document.getElementById('menu-container');
         menu.forEach(cat => {
             const catTitle = document.createElement('div');
@@ -201,26 +211,54 @@
             cat.items.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'item-card';
+                // HTML ATUALIZADO COM CONTROLES + e -
                 card.innerHTML = `
                     <img src="${item.img}" class="item-img" alt="${item.name}">
                     <div class="item-info">
                         <div><div class="item-title">${item.name}</div><div class="item-desc">${item.desc}</div></div>
                         <div class="item-footer">
                             <div class="item-price">R$ ${item.price.toFixed(2).replace('.', ',')}</div>
-                            <button class="add-btn" onclick="addToCart(${item.id})">+</button>
+                            <div class="quantity-controls">
+                                <button class="qty-btn remove" onclick="removeFromCart(${item.id})">-</button>
+                                <span class="qty-count" id="qty-${item.id}">0</span>
+                                <button class="qty-btn add" onclick="addToCart(${item.id})">+</button>
+                            </div>
                         </div>
                     </div>`;
                 container.appendChild(card);
             });
         });
 
+        // ADICIONAR ITEM
         function addToCart(id) {
             let item;
             menu.forEach(cat => cat.items.forEach(i => { if(i.id === id) item = i; }));
             cart.push(item);
             updateCartUI();
+            updateItemQty(id); // Atualiza o número no cartão
         }
 
+        // REMOVER ITEM (NOVO)
+        function removeFromCart(id) {
+            // Encontra o índice do primeiro item com esse ID no carrinho
+            const index = cart.findIndex(item => item.id === id);
+            if (index > -1) {
+                cart.splice(index, 1); // Remove apenas 1 ocorrência
+                updateCartUI();
+                updateItemQty(id); // Atualiza o número no cartão
+            }
+        }
+
+        // ATUALIZA O NÚMERO NO CARTÃO DO PRODUTO (NOVO)
+        function updateItemQty(id) {
+            const count = cart.filter(item => item.id === id).length;
+            const qtyElement = document.getElementById(`qty-${id}`);
+            if(qtyElement) {
+                qtyElement.innerText = count;
+            }
+        }
+
+        // ATUALIZA BARRA DE TOTAL E MODAL
         function updateCartUI() {
             const total = cart.reduce((acc, item) => acc + item.price, 0);
             document.getElementById('cart-count').innerText = cart.length;
@@ -242,7 +280,6 @@
 
         function closeCart() { document.getElementById('cart-modal').classList.remove('open'); }
 
-        // --- FUNÇÃO DE AVALIAÇÃO ---
         function setRating(rating) {
             currentRating = rating;
             const stars = document.querySelectorAll('.star-icon');
@@ -260,7 +297,6 @@
             const address = document.getElementById('client-address').value;
             const obs = document.getElementById('client-obs').value;
             
-            // Pega a opção de pagamento selecionada
             let payment = "Não informado";
             const paymentOptions = document.getElementsByName('payment');
             for(let i = 0; i < paymentOptions.length; i++){
@@ -269,12 +305,10 @@
                 }
             }
 
-            // Validações Básicas
             if (cart.length === 0) return;
             if (!name) { alert("Por favor, digite seu nome."); return; }
             if (!address) { alert("Por favor, digite o endereço de entrega."); return; }
 
-            // Montagem da Mensagem do WhatsApp
             let message = `*NOVO PEDIDO - VIA SITE* 🛵\n`;
             message += `--------------------------------\n`;
             
@@ -293,7 +327,6 @@
             message += `💳 *Pagamento:* ${payment}\n`;
             if(obs) message += `📝 *Obs/Troco:* ${obs}\n`;
             
-            // ADICIONA A AVALIAÇÃO NA MENSAGEM SE HOUVER
             if(currentRating > 0) {
                 const starsEmoji = '⭐'.repeat(currentRating);
                 message += `--------------------------------\n`;
