@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Demo - Restinga Sêca</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #d32f2f;
+            --secondary: #2e7d32;
+            --bg: #f4f4f4;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --gold: #ffc107;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+        /* Header */
+        header {
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover; background-position: center;
+            color: white; text-align: center; padding: 40px 20px;
+            border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+        }
+        header h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        .status-badge { background-color: var(--secondary); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; display: inline-block; margin-top: 10px; }
+
+        /* Menu */
+        .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
+        .category-title { margin: 20px 0 10px; font-size: 1.2rem; border-left: 4px solid var(--primary); padding-left: 10px; }
+        
+        .item-card {
+            background: var(--card-bg); border-radius: 12px; padding: 15px; display: flex; gap: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .item-img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; background-color: #eee; }
+        .item-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-title { font-weight: 700; font-size: 1rem; }
+        .item-desc { font-size: 0.8rem; color: #666; margin: 4px 0; }
+        .item-footer { display: flex; justify-content: space-between; align-items: center; }
+        .item-price { color: var(--primary); font-weight: 700; }
+        
+        .add-btn { background: var(--text); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+
+        /* Cart Bar */
+        .cart-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: var(--primary); color: white; padding: 15px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; cursor: pointer;
+        }
+        .cart-total { font-weight: 700; font-size: 1.1rem; }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: end; z-index: 2000; }
+        .modal.open { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 600px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* Form Elements */
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-weight: 500; margin-bottom: 5px; font-size: 0.9rem; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        
+        .payment-options { display: flex; gap: 10px; margin-top: 5px; }
+        .payment-option { flex: 1; }
+        .payment-option input { display: none; }
+        .payment-option label { 
+            display: block; text-align: center; padding: 10px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+        }
+        .payment-option input:checked + label { background-color: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Rating System Styles */
+        .rating-section { text-align: center; margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 10px; }
+        .stars-container { display: flex; justify-content: center; gap: 10px; margin-top: 5px; }
+        .star-icon { font-size: 1.8rem; color: #ddd; cursor: pointer; transition: color 0.2s; }
+        .star-icon.active { color: var(--gold); }
+
+        /* Footer Buttons */
+        .modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-whatsapp { flex: 2; background: var(--secondary); color: white; padding: 15px; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-back { flex: 1; background: white; border: 2px solid #ddd; color: #555; padding: 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Lancheria Demo</h1>
+        <p>Restinga Sêca - RS</p>
+        <div class="status-badge">Aberto • Entrega Rápida</div>
+    </header>
+
+    <div class="container" id="menu-container"></div>
+
+    <div class="cart-bar" id="cart-bar" onclick="openCart()">
+        <div class="cart-info"><span id="cart-count">0</span> itens</div>
+        <div class="cart-total" id="cart-total">R$ 0,00</div>
+    </div>
+
+    <div class="modal" id="cart-modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Resumo do Pedido</h3>
+            <div id="cart-items-list" style="margin-bottom: 15px;"></div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 1.1rem;">
+                <strong>Total a Pagar:</strong>
+                <strong id="modal-total" style="color: var(--primary);">R$ 0,00</strong>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Seu Nome *</label>
+                <input type="text" id="client-name" class="form-input" placeholder="Ex: João da Silva">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Endereço de Entrega (Rua, Número, Bairro) *</label>
+                <input type="text" id="client-address" class="form-input" placeholder="Ex: Av. Júlio de Castilhos, 500">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Forma de Pagamento *</label>
+                <div class="payment-options">
+                    <div class="payment-option">
+                        <input type="radio" name="payment" id="pay-pix" value="Pix" checked>
+                        <label for="pay-pix"><i class="fas fa-qrcode"></i> Pix</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" name="payment" id="pay-card" value="Cartão">
+                        <label for="pay-card"><i class="fas fa-credit-card"></i> Cartão</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" name="payment" id="pay-cash" value="Dinheiro">
+                        <label for="pay-cash"><i class="fas fa-money-bill-wave"></i> Dinheiro</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Observações / Troco para:</label>
+                <input type="text" id="client-obs" class="form-input" placeholder="Ex: Sem cebola, troco para 50...">
+            </div>
+
+            <div class="rating-section">
+                <label class="form-label" style="text-align: center;">Avalie sua experiência:</label>
+                <div class="stars-container">
+                    <i class="fas fa-star star-icon" onclick="setRating(1)"></i>
+                    <i class="fas fa-star star-icon" onclick="setRating(2)"></i>
+                    <i class="fas fa-star star-icon" onclick="setRating(3)"></i>
+                    <i class="fas fa-star star-icon" onclick="setRating(4)"></i>
+                    <i class="fas fa-star star-icon" onclick="setRating(5)"></i>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-back" onclick="closeCart()">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </button>
+                <button class="btn-whatsapp" onclick="finalizeOrder()">
+                    <i class="fab fa-whatsapp"></i> Enviar
+                </button>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURAÇÃO ---
+        const PHONE_NUMBER = "5555999999999"; // ALTERE AQUI PARA O WHATSAPP DA LOJA
+
+        // --- DADOS DO MENU ---
+        const menu = [
+            {
+                category: "Lanches",
+                items: [
+                    { id: 1, name: "X-Tudo Completo", desc: "Hambúrguer, bacon, ovo, milho, ervilha e batata palha.", price: 32.00, img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=200" },
+                    { id: 2, name: "X-Salada", desc: "Clássico com salada fresca e maionese da casa.", price: 24.00, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200" }
+                ]
+            },
+            {
+                category: "Bebidas",
+                items: [
+                    { id: 3, name: "Coca-Cola 2L", desc: "Para dividir com a família.", price: 12.00, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200" },
+                    { id: 4, name: "Água sem Gás", desc: "500ml.", price: 4.00, img: "https://images.unsplash.com/photo-1564419320461-6870880221ad?w=200" }
+                ]
+            }
+        ];
+
+        let cart = [];
+        let currentRating = 0; // Armazena a nota
+
+        // RENDERIZAÇÃO
+        const container = document.getElementById('menu-container');
+        menu.forEach(cat => {
+            const catTitle = document.createElement('div');
+            catTitle.className = 'category-title';
+            catTitle.innerText = cat.category;
+            container.appendChild(catTitle);
+
+            cat.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <img src="${item.img}" class="item-img" alt="${item.name}">
+                    <div class="item-info">
+                        <div><div class="item-title">${item.name}</div><div class="item-desc">${item.desc}</div></div>
+                        <div class="item-footer">
+                            <div class="item-price">R$ ${item.price.toFixed(2).replace('.', ',')}</div>
+                            <button class="add-btn" onclick="addToCart(${item.id})">+</button>
+                        </div>
+                    </div>`;
+                container.appendChild(card);
+            });
+        });
+
+        function addToCart(id) {
+            let item;
+            menu.forEach(cat => cat.items.forEach(i => { if(i.id === id) item = i; }));
+            cart.push(item);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const total = cart.reduce((acc, item) => acc + item.price, 0);
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cart-total').innerText = 'R$ ' + total.toFixed(2).replace('.', ',');
+            document.getElementById('modal-total').innerText = 'R$ ' + total.toFixed(2).replace('.', ',');
+            document.getElementById('cart-bar').style.display = cart.length > 0 ? 'flex' : 'none';
+        }
+
+        function openCart() {
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = '';
+            const grouped = {};
+            cart.forEach(item => { grouped[item.name] = (grouped[item.name] || 0) + 1; });
+            for (const [name, qtd] of Object.entries(grouped)) {
+                list.innerHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:5px; color:#555;"><span>${qtd}x ${name}</span></div>`;
+            }
+            document.getElementById('cart-modal').classList.add('open');
+        }
+
+        function closeCart() { document.getElementById('cart-modal').classList.remove('open'); }
+
+        // --- FUNÇÃO DE AVALIAÇÃO ---
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star-icon');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function finalizeOrder() {
+            const name = document.getElementById('client-name').value;
+            const address = document.getElementById('client-address').value;
+            const obs = document.getElementById('client-obs').value;
+            
+            // Pega a opção de pagamento selecionada
+            let payment = "Não informado";
+            const paymentOptions = document.getElementsByName('payment');
+            for(let i = 0; i < paymentOptions.length; i++){
+                if(paymentOptions[i].checked){
+                    payment = paymentOptions[i].value;
+                }
+            }
+
+            // Validações Básicas
+            if (cart.length === 0) return;
+            if (!name) { alert("Por favor, digite seu nome."); return; }
+            if (!address) { alert("Por favor, digite o endereço de entrega."); return; }
+
+            // Montagem da Mensagem do WhatsApp
+            let message = `*NOVO PEDIDO - VIA SITE* 🛵\n`;
+            message += `--------------------------------\n`;
+            
+            const grouped = {};
+            cart.forEach(item => { grouped[item.name] = (grouped[item.name] || 0) + 1; });
+            for (const [n, q] of Object.entries(grouped)) {
+                message += `${q}x ${n}\n`;
+            }
+            
+            const total = cart.reduce((acc, item) => acc + item.price, 0);
+            message += `--------------------------------\n`;
+            message += `*TOTAL: R$ ${total.toFixed(2).replace('.', ',')}*\n`;
+            message += `--------------------------------\n`;
+            message += `👤 *Cliente:* ${name}\n`;
+            message += `📍 *Entrega:* ${address}\n`;
+            message += `💳 *Pagamento:* ${payment}\n`;
+            if(obs) message += `📝 *Obs/Troco:* ${obs}\n`;
+            
+            // ADICIONA A AVALIAÇÃO NA MENSAGEM SE HOUVER
+            if(currentRating > 0) {
+                const starsEmoji = '⭐'.repeat(currentRating);
+                message += `--------------------------------\n`;
+                message += `✨ *Avaliação:* ${starsEmoji} (${currentRating}/5)\n`;
+            }
+
+            message += `--------------------------------\n`;
+            message += `Aguardo confirmação do tempo de entrega!`;
+
+            const url = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
